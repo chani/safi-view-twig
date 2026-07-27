@@ -29,10 +29,24 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Safi\\Extensions\\ViewTwig\\Tests\\": "tests/"
+            "Safi\\Extensions\\ViewTwig\\Tests\\": "tests/",
+            "Safi\\Core\\": "../safi-core/src/"
         }
     },
     "config": {
         "optimize-autoloader": true
-    }
+    },
+    "version": "0.1.3",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../safi-*"
+        },
+        {
+            "type": "path",
+            "url": "../wajha-router"
+        }
+    ],
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }
