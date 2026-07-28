@@ -36,7 +36,6 @@
     "config": {
         "optimize-autoloader": true
     },
-    "version": "0.1.3",
     "repositories": [
         {
             "type": "path",
