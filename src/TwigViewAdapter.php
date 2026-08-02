@@ -1,18 +1,12 @@
 <?php
 
-/**
- * Safi Microframework - safi-view-twig
- * @author Jean Bruenn
- * @copyright 2026 All Rights Reserved
- * @see https://github.com/chani/safi-view-twig
- */
-
 declare(strict_types=1);
 
 namespace Safi\Extensions\ViewTwig;
 
 use Safi\Core\Contracts\ViewEngineInterface;
 use Twig\Environment;
+use Twig\Extension\ExtensionInterface;
 use Twig\Loader\FilesystemLoader;
 
 final class TwigViewAdapter implements ViewEngineInterface
@@ -20,7 +14,9 @@ final class TwigViewAdapter implements ViewEngineInterface
     private Environment $twig;
     private FilesystemLoader $loader;
 
-    /** @var array<string, callable(): mixed> */
+    /**
+     * @var array<string, callable(): mixed>
+     */
     private array $deferredGlobals = [];
 
     public function __construct(
@@ -42,6 +38,11 @@ final class TwigViewAdapter implements ViewEngineInterface
         $this->twig = new Environment($this->loader, $options);
     }
 
+    public function addExtension(ExtensionInterface $extension): void
+    {
+        $this->twig->addExtension($extension);
+    }
+
     #[\Override]
     public function addGlobal(string $name, mixed $value): void
     {
@@ -58,11 +59,6 @@ final class TwigViewAdapter implements ViewEngineInterface
         $this->loader->addPath($path, $namespace);
     }
 
-    /**
-     * Registers a deferred global variable evaluated on demand (µADR-027).
-     *
-     * @param callable(): mixed $resolver
-     */
     public function addDeferredGlobal(string $name, callable $resolver): void
     {
         $this->deferredGlobals[$name] = $resolver;
@@ -71,6 +67,10 @@ final class TwigViewAdapter implements ViewEngineInterface
     #[\Override]
     public function render(string $template, array $context = []): string
     {
+        if (!str_ends_with($template, '.twig')) {
+            $template .= '.twig';
+        }
+
         foreach ($this->deferredGlobals as $name => $resolver) {
             if (!array_key_exists($name, $context)) {
                 $context[$name] = $resolver();

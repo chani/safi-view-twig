@@ -30,14 +30,17 @@ final class TwigViewAdapterTest extends TestCase
         }
     }
 
-    public function testRendersTemplateWithContext(): void
+    public function testRendersTemplateWithAndWithoutExtension(): void
     {
         file_put_contents($this->tempDir . '/hello.twig', 'Hello {{ name }}!');
 
         $adapter = new TwigViewAdapter($this->tempDir);
-        $result = $adapter->render('hello.twig', ['name' => 'Safi']);
 
-        $this->assertSame('Hello Safi!', $result);
+        $result1 = $adapter->render('hello', ['name' => 'Safi']);
+        $this->assertSame('Hello Safi!', $result1);
+
+        $result2 = $adapter->render('hello.twig', ['name' => 'Safi']);
+        $this->assertSame('Hello Safi!', $result2);
     }
 
     public function testEvaluatesDeferredGlobalsOnRender(): void
@@ -54,13 +57,13 @@ final class TwigViewAdapterTest extends TestCase
 
         $this->assertFalse($evaluated, 'Closure should not be evaluated before render');
 
-        $result = $adapter->render('user.twig');
+        $result = $adapter->render('user');
 
         $this->assertTrue($evaluated, 'Closure must be evaluated during render');
         $this->assertSame('User: Jean', $result);
     }
 
-    public function testRegistersNamespacePath(): void
+    public function testRegistersNamespacePathAndResolvesExtension(): void
     {
         $nsDir = $this->tempDir . '/ns';
         mkdir($nsDir);
@@ -69,7 +72,7 @@ final class TwigViewAdapterTest extends TestCase
         $adapter = new TwigViewAdapter($this->tempDir);
         $adapter->registerNamespace('Components', $nsDir);
 
-        $result = $adapter->render('@Components/card.twig', ['title' => 'Dashboard']);
+        $result = $adapter->render('@Components/card', ['title' => 'Dashboard']);
         $this->assertSame('Card: Dashboard', $result);
     }
 }
